@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWAT SERVICE — Специальные операции</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #050505;
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: #e0e0e0;
+            background-image: 
+                radial-gradient(ellipse at 20% 20%, rgba(0, 40, 0, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(0, 30, 0, 0.4) 0%, transparent 50%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 880px;
+            background: rgba(15, 15, 15, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 2.5rem 2.2rem 2rem;
+            box-shadow: 
+                0 30px 60px rgba(0, 0, 0, 0.9),
+                0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2.2rem;
+            padding-bottom: 1.8rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #2d5a1e, #4a8c2a, #2d5a1e, transparent);
+            border-radius: 2px;
+        }
+
+        .logo {
+            font-size: 2.6rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #4a8c2a 0%, #5fa832 30%, #3d7220 70%, #2d5a1e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            margin-bottom: 0.3rem;
+            line-height: 1.1;
+        }
+
+        .subtitle {
+            font-size: 0.8rem;
+            color: #4a6a3a;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 0.2rem;
+        }
+
+        .contact {
+            font-size: 0.85rem;
+            color: #5a5a5a;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .contact a {
+            color: #5a8a3a;
+            text-decoration: none;
+            font-weight: 600;
+            background: rgba(74,140,42,0.03);
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            border: 1px solid rgba(74,140,42,0.1);
+            transition: all 0.25s;
+        }
+
+        .contact a:hover {
+            color: #7ab852;
+            background: rgba(74,140,42,0.08);
+            border-color: rgba(74,140,42,0.2);
+            box-shadow: 0 0 12px rgba(74,140,42,0.1);
+        }
+
+        .cart-icon-wrapper {
+            position: relative;
+            cursor: pointer;
+            background: rgba(25, 25, 25, 0.9);
+            border: 1px solid rgba(74,140,42,0.15);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.25s;
+            user-select: none;
+            backdrop-filter: blur(10px);
+        }
+
+        .cart-icon-wrapper:hover {
+            border-color: rgba(74,140,42,0.35);
+            background: rgba(35, 35, 35, 0.9);
+            box-shadow: 0 0 18px rgba(74,140,42,0.1);
+        }
+
+        .cart-icon {
+            font-size: 1.6rem;
+            filter: drop-shadow(0 0 4px #222);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: #4a8c2a;
+            color: #fff;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #0a0a0a;
+            transition: 0.2s;
+        }
+
+        .cart-panel {
+            position: absolute;
+            top: 90px;
+            right: 25px;
+            width: 360px;
+            background: rgba(20, 20, 20, 0.98);
+            border: 1px solid rgba(74,140,42,0.1);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.95);
+            z-index: 20;
+            display: none;
+            flex-direction: column;
+            gap: 1.2rem;
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+        }
+
+        .cart-panel.active {
+            display: flex;
+        }
+
+        .cart-panel h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ddd;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding-bottom: 0.7rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-items {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .cart-items::-webkit-scrollbar {
+            width: 4px;
+        }
+        .cart-items::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            background: rgba(255,255,255,0.02);
+            padding: 0.6rem 0.8rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .cart-item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            color: #ccc;
+        }
+
+        .cart-item-price {
+            color: #777;
+            font-size: 0.8rem;
+        }
+
+        .remove-item {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #aaa;
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            font-weight: 600;
+        }
+
+        .remove-item:hover {
+            border-color: #4a8c2a;
+            color: #4a8c2a;
+            background: rgba(74,140,42,0.1);
+        }
+
+        .cart-total {
+            font-weight: 700;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding-top: 0.8rem;
+            font-size: 1rem;
+        }
+
+        .empty-cart {
+            color: #555;
+            text-align: center;
+            font-style: italic;
+            padding: 1rem 0;
+        }
+
+        .cart-actions {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .btn-clear-cart {
+            background: rgba(30, 30, 30, 0.8);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #999;
+            padding: 0.6rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            flex: 1;
+        }
+
+        .btn-clear-cart:hover {
+            background: rgba(50, 50, 50, 0.9);
+            color: #ddd;
+        }
+
+        .btn-checkout {
+            background: linear-gradient(135deg, #3d7220, #2d5a1e);
+            color: #fff;
+            border: none;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding: 0.6rem 1.2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-decoration: none;
+            text-align: center;
+            flex: 1.5;
+            box-shadow: 0 4px 15px rgba(74,140,42,0.2);
+        }
+
+        .btn-checkout:hover {
+            background: linear-gradient(135deg, #4a8c2a, #3d7220);
+            box-shadow: 0 0 25px rgba(74,140,42,0.4);
+        }
+
+        .btn-checkout:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #1a1a1a;
+            border: 1px solid rgba(74,140,42,0.15);
+            border-radius: 20px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.95);
+        }
+
+        .modal h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #ddd;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 0.8rem 1rem;
+            color: #fff;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            outline: none;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus {
+            border-color: #4a8c2a;
+            box-shadow: 0 0 15px rgba(74,140,42,0.1);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn-cancel {
+            background: transparent;
+            border: 1px solid #444;
+            color: #999;
+            padding: 0.7rem 1.2rem;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            flex: 1;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .btn-cancel:hover {
+            border-color: #666;
+            color: #ddd;
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, #3d7220, #2d5a1e);
+            color: #fff;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            flex: 1.5;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .btn-confirm:hover {
+            background: linear-gradient(135deg, #4a8c2a, #3d7220);
+            box-shadow: 0 0 20px rgba(74,140,42,0.3);
+        }
+
+        .btn-confirm:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #5a8a3a;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin: 2.2rem 0 1.3rem;
+            padding-left: 1rem;
+            border-left: 3px solid #4a8c2a;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .section-icon {
+            font-size: 1rem;
+        }
+
+        .products-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-card {
+            background: rgba(22, 22, 22, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.3rem 1.6rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            gap: 1rem;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(74,140,42,0.02) 0%, transparent 50%);
+            border-radius: 16px;
+            pointer-events: none;
+        }
+
+        .product-card:hover {
+            border-color: rgba(74, 140, 42, 0.15);
+            background: rgba(28, 28, 28, 0.9);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(74,140,42,0.05) inset;
+            transform: translateY(-2px);
+        }
+
+        .product-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex: 1;
+            z-index: 1;
+        }
+
+        .product-title {
+            font-size: 1.1rem;
+            font-weight: 650;
+            color: #eaeaea;
+            letter-spacing: 0.3px;
+        }
+
+        .badge {
+            background: rgba(74,140,42,0.08);
+            color: #5a8a3a;
+            font-size: 0.65rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            font-weight: 600;
+            border: 1px solid rgba(74,140,42,0.15);
+            margin-left: 0.4rem;
+        }
+
+        .product-desc {
+            font-size: 0.8rem;
+            color: #6f6f6f;
+            line-height: 1.5;
+            max-width: 420px;
+        }
+
+        .price-section {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.7rem;
+            min-width: 140px;
+            z-index: 1;
+        }
+
+        .price-rub {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #f0f0f0;
+            line-height: 1;
+        }
+
+        .price-rub small {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #6a6a6a;
+            margin-left: 2px;
+        }
+
+        .price-usd {
+            font-size: 0.8rem;
+            color: #4a4a4a;
+            text-decoration: line-through;
+            text-decoration-color: #3a3a3a;
+            margin-right: 4px;
+            font-weight: 500;
+        }
+
+        .conversion-badge {
+            background: rgba(74,140,42,0.05);
+            border-radius: 20px;
+            padding: 0.1rem 0.6rem;
+            font-size: 0.65rem;
+            color: #666;
+            border: 1px solid rgba(74,140,42,0.1);
+            letter-spacing: 0.4px;
+        }
+
+        .btn-cart {
+            background: rgba(74, 140, 42, 0.1);
+            color: #5a8a3a;
+            border: 1px solid rgba(74,140,42,0.2);
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding: 0.65rem 1.6rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            white-space: nowrap;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        .btn-cart:hover {
+            background: rgba(74, 140, 42, 0.2);
+            color: #7ab852;
+            border-color: rgba(74,140,42,0.4);
+            box-shadow: 0 0 18px rgba(74,140,42,0.15);
+        }
+
+        .btn-cart.in-cart {
+            background: rgba(74,140,42,0.2);
+            border-color: rgba(74,140,42,0.4);
+            color: #7ab852;
+        }
+
+        .btn-discuss {
+            background: rgba(30, 30, 30, 0.8);
+            color: #b0b0b0;
+            border: 1px solid rgba(255,255,255,0.12);
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.8px;
+            padding: 0.65rem 1.6rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            white-space: nowrap;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        .btn-discuss:hover {
+            background: rgba(45, 45, 45, 0.9);
+            color: #7ab852;
+            border-color: rgba(74,140,42,0.3);
+            box-shadow: 0 0 15px rgba(74,140,42,0.1);
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #3a3a3a;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 1.8rem;
+            margin-top: 2.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            letter-spacing: 0.6px;
+        }
+
+        .encryption-note {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: #4a4a4a;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 600px) {
+            .product-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .price-section {
+                align-items: flex-start;
+                width: 100%;
+                flex-direction: row;
+                justify-content: space-between;
+            }
+            .container {
+                padding: 1.8rem 1.2rem;
+            }
+            .logo {
+                font-size: 2rem;
+            }
+            .cart-panel {
+                right: 10px;
+                left: 10px;
+                width: auto;
+            }
+        }
+
+        .price-note {
+            font-size: 0.65rem;
+            color: #4a4a4a;
+            font-style: italic;
+            letter-spacing: 0.3px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a1a;
+            color: #ccc;
+            border: 1px solid #4a8c2a;
+            padding: 0.8rem 1.8rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="shopContainer">
+        <!-- Шапка -->
+        <div class="header">
+            <div class="header-left">
+                <div class="logo">SWAT</div>
+                <div class="subtitle">SERVICE</div>
+                <div class="contact">
+                    Контакт: <a href="https://t.me/deveIopere" target="_blank">@deveIopere</a>
+                </div>
+            </div>
+            <div class="cart-icon-wrapper" id="cartToggle">
+                <span class="cart-icon">🛒</span>
+                <span class="cart-count" id="cartCount">0</span>
+            </div>
+        </div>
+
+        <!-- Панель корзины -->
+        <div class="cart-panel" id="cartPanel">
+            <h3>
+                🛒 Корзина 
+                <span style="font-size:0.7rem; color:#777;">(<span id="cartTotalItems">0</span>)</span>
+            </h3>
+            <div class="cart-items" id="cartItemsContainer">
+                <div class="empty-cart">Корзина пуста</div>
+            </div>
+            <div class="cart-total">
+                <span>Итого:</span>
+                <span id="cartTotalPrice">0 ₽</span>
+            </div>
+            <div class="cart-actions">
+                <button class="btn-clear-cart" id="clearCartBtn">Очистить</button>
+                <button class="btn-checkout" id="checkoutBtn">ОФОРМИТЬ</button>
+            </div>
+        </div>
+
+        <!-- Модальное окно -->
+        <div class="modal-overlay" id="modalOverlay">
+            <div class="modal">
+                <h3>📱 Данные для связи</h3>
+                <div class="input-group">
+                    <label>Ваш Telegram username</label>
+                    <input type="text" id="telegramUsername" placeholder="@username" autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label>Цель (город, адрес, описание)</label>
+                    <textarea id="targetInfo" rows="2" placeholder="Укажите информацию о цели..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-cancel" id="cancelBtn">Отмена</button>
+                    <button class="btn-confirm" id="confirmBtn">ОФОРМИТЬ ЗАКАЗ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Раздел: SWAT вызовы -->
+        <div class="section-title">
+            <span class="section-icon">🚨</span> SWAT вызовы
+        </div>
+        <div class="products-grid">
+            <div class="product-card" data-product-id="swat-basic" data-price="27000" data-name="SWAT вызов (базовый)">
+                <div class="product-info">
+                    <div class="product-title">SWAT вызов <span class="badge">базовый</span></div>
+                    <div class="product-desc">Одиночный вызов спецслужб на адрес цели. Выезд наряда, проверка.</div>
+                </div>
+                <div class="price-section">
+                    <div>
+                        <span class="price-usd">$300</span>
+                        <span class="conversion-badge">≈</span>
+                        <span class="price-rub">27 000 <small>₽</small></span>
+                    </div>
+                    <button class="btn-cart add-to-cart-btn">В КОРЗИНУ</button>
+                </div>
+            </div>
+            <div class="product-card" data-product-id="swat-premium" data-price="72000" data-name="SWAT вызов (премиум)">
+                <div class="product-info">
+                    <div class="product-title">SWAT вызов <span class="badge">премиум</span></div>
+                    <div class="product-desc">Множественные вызовы на разные адреса с легендой. Максимальный эффект.</div>
+                </div>
+                <div class="price-section">
+                    <div>
+                        <span class="price-usd">$800</span>
+                        <span class="conversion-badge">≈</span>
+                        <span class="price-rub">72 000 <small>₽</small></span>
+                    </div>
+                    <button class="btn-cart add-to-cart-btn">В КОРЗИНУ</button>
+                </div>
+            </div>
+            <div class="product-card" data-product-id="swat-mass" data-price="180000" data-name="Массовый SWAT">
+                <div class="product-info">
+                    <div class="product-title">Массовый SWAT <span class="badge">эксперт</span></div>
+                    <div class="product-desc">Координированная атака с привлечением нескольких служб одновременно.</div>
+                </div>
+                <div class="price-section">
+                    <div>
+                        <span class="price-usd">от $2,000</span>
+                        <span class="conversion-badge">≈</span>
+                        <span class="price-rub">180 000 <small>₽</small></span>
+                    </div>
+                    <button class="btn-cart add-to-cart-btn">В КОРЗИНУ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Раздел: Ложные вызовы -->
+        <div class="section-title">
+            <span class="section-icon">📞</span> Ложные вызовы
+        </div>
+        <div class="products-grid">
+            <div class="product-card" data-product-id="false-police" data-price="13500" data-name="Вызов полиции">
+                <div class="product-info">
+                    <div class="product-title">Вызов полиции</div>
+                    <div class="product-desc">Ложный вызов полиции на адрес: шум, драка, подозрительная активность.</div>
+                </div>
+                <div class="price-section">
+                    <div>
+                        <span class="price-usd">$150</span>
+                        <span class="conversion-badge">≈</span>
+                        <span class="price-rub">13 500 <small>₽</small></span>
+                    </div>
+                    <button class="btn-cart add-to-cart-btn">В КОРЗИНУ</button>
+                </div>
+            </div>
+            <div class="product-card" data-product-id="false-fire" data-price="18000" data-name="Вызов пожарных">
+                <div class="product-info">
+                    <div class="product-title">Вызов пожарных</div>
+                    <div class="product-desc">Ложный вызов пожарной службы на адрес цели.</div>
+                </div>
+                <div class="price-section">
+                    <div>
+                        <span class="price-usd">$200</span>
+                        <span class="conversion-badge">≈</span>
+                        <span class="price-rub">18 000 <small>₽</small></span>
+                    </div>
+                    <button class="btn-cart add-to-cart-btn">В КОРЗИНУ</button>
+                </div>
+            </div>
+            <div class="product-card" data-product-id="false-ambulance" data-price="9000" data-name="Вызов скорой">
+                <div class="product-info">
+                    <div class="product-title">Вызов скорой</div>
+                    <div class="product-desc">Ложный вызов скорой помощи. Создание экстренной ситуации.</div>
+                </div>
+                <div class="price-section">
+                    <div>
+                        <span class="price-usd">$100</span>
+                        <span class="conversion-badge">≈</span>
+                        <span class="price-rub">9 000 <small>₽</small></span>
+                    </div>
+                    <button class="btn-cart add-to-cart-btn">В КОРЗИНУ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Раздел: Специальные операции -->
+        <div class="section-title">
+            <span class="section-icon">🎯</span> Специальные операции
+        </div>
+        <div class="products-grid">
+            <div class="product-card" data-product-id="gas-leak" data-price="45000" data-name="Утечка газа">
+                <div class="product-info">
+                    <div class="product-title">Утечка газа <span class="badge">опасно</span></div>
+                    <div class="product-desc">Сообщение об утечке газа. Полная эвакуация здания, перекрытие улиц.</div>
+                </div>
+                <div class="price-section">
+                    <div>
+                        <span class="price-usd">$500</span>
+                        <span class="conversion-badge">≈</span>
+                        <span class="price-rub">45 000 <small>₽</small></span>
+                    </div>
+                    <button class="btn-cart add-to-cart-btn">В КОРЗИНУ</button>
+                </div>
+            </div>
+            <div class="product-card" data-product-id="bomb-threat" data-price="108000" data-name="Угроза взрыва">
+                <div class="product-info">
+                    <div class="product-title">Угроза взрыва</div>
+                    <div class="product-desc">Сообщение о заминировании. Оцепление, эвакуация, работа сапёров.</div>
+                </div>
+                <div class="price-section">
+                    <div>
+                        <span class="price-usd">$1,200</span>
+                        <span class="conversion-badge">≈</span>
+                        <span class="price-rub">108 000 <small>₽</small></span>
+                    </div>
+                    <button class="btn-cart add-to-cart-btn">В КОРЗИНУ</button>
+                </div>
+            </div>
+            <div class="product-card" data-product-id="terror" data-price="270000" data-name="Террористическая угроза">
+                <div class="product-info">
+                    <div class="product-title">Террористическая угроза</div>
+                    <div class="product-desc">Максимальный уровень реагирования. Спецназ, ФСБ, оцепление района.</div>
+                </div>
+                <div class="price-section">
+                    <div>
+                        <span class="price-usd">от $3,000</span>
+                        <span class="conversion-badge">≈</span>
+                        <span class="price-rub">270 000 <small>₽</small></span>
+                    </div>
+                    <button class="btn-cart add-to-cart-btn">В КОРЗИНУ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Раздел: Тактика -->
+        <div class="section-title">
+            <span class="section-icon">📋</span> Тактика и планирование
+        </div>
+        <div class="products-grid">
+            <div class="product-card" data-product-id="recon" data-price="31500" data-name="Разведка адреса">
+                <div class="product-info">
+                    <div class="product-title">Разведка адреса</div>
+                    <div class="product-desc">Сбор информации об адресе: камеры, охрана, подъезды, соседи.</div>
+                </div>
+                <div class="price-section">
+                    <div>
+                        <span class="price-usd">$350</span>
+                        <span class="conversion-badge">≈</span>
+                        <span class="price-rub">31 500 <small>₽</small></span>
+                    </div>
+                    <button class="btn-cart add-to-cart-btn">В КОРЗИНУ</button>
+                </div>
+            </div>
+            <div class="product-card" data-product-id="plan" data-price="63000" data-name="План операции">
+                <div class="product-info">
+                    <div class="product-title">План операции</div>
+                    <div class="product-desc">Разработка детального плана с учётом всех факторов и рисков.</div>
+                </div>
+                <div class="price-section">
+                    <div>
+                        <span class="price-usd">$700</span>
+                        <span class="conversion-badge">≈</span>
+                        <span class="price-rub">63 000 <small>₽</small></span>
+                    </div>
+                    <button class="btn-cart add-to-cart-btn">В КОРЗИНУ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Подвал -->
+        <div class="footer">
+            <div>© 2026 SWAT SERVICE.</div>
+            <div class="encryption-note">
+                <span>🔒</span> Все соединения зашифрованы AES-256
+            </div>
+            <div style="color:#333;">special operations</div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function() {
+            let cart = [];
+
+            const cartToggle = document.getElementById('cartToggle');
+            const cartPanel = document.getElementById('cartPanel');
+            const cartCountElem = document.getElementById('cartCount');
+            const cartTotalItems = document.getElementById('cartTotalItems');
+            const cartTotalPrice = document.getElementById('cartTotalPrice');
+            const cartItemsContainer = document.getElementById('cartItemsContainer');
+            const clearCartBtn = document.getElementById('clearCartBtn');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            const shopContainer = document.getElementById('shopContainer');
+            const toast = document.getElementById('toast');
+
+            const modalOverlay = document.getElementById('modalOverlay');
+            const telegramUsername = document.getElementById('telegramUsername');
+            const targetInfo = document.getElementById('targetInfo');
+            const cancelBtn = document.getElementById('cancelBtn');
+            const confirmBtn = document.getElementById('confirmBtn');
+
+            const TELEGRAM_GROUP = 'https://t.me/+sCVnFwG80gM0MjAy';
+            const BOT_TOKEN = '8842719398:AAG1EBo__d417Zc9xc_Fy2dPNJ61BsSf95Y';
+            const CHAT_ID = '8784762148';
+
+            function showToast(message) {
+                toast.textContent = message;
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 3000);
+            }
+
+            function renderCart() {
+                const totalItems = cart.length;
+                cartCountElem.textContent = totalItems;
+                cartTotalItems.textContent = totalItems;
+
+                if (cart.length === 0) {
+                    cartItemsContainer.innerHTML = '<div class="empty-cart">Корзина пуста</div>';
+                    cartTotalPrice.textContent = '0 ₽';
+                    return;
+                }
+
+                const total = cart.reduce((sum, item) => sum + item.price, 0);
+                cartTotalPrice.textContent = total.toLocaleString('ru-RU') + ' ₽';
+
+                let html = '';
+                cart.forEach((item, index) => {
+                    html += `
+                        <div class="cart-item">
+                            <div class="cart-item-info">
+                                <span class="cart-item-name">${escapeHTML(item.name)}</span>
+                                <span class="cart-item-price">${item.price.toLocaleString('ru-RU')} ₽</span>
+                            </div>
+                            <button class="remove-item" data-index="${index}" title="Удалить">✕</button>
+                        </div>
+                    `;
+                });
+                cartItemsContainer.innerHTML = html;
+
+                document.querySelectorAll('.remove-item').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const index = parseInt(this.getAttribute('data-index'), 10);
+                        if (!isNaN(index) && index >= 0 && index < cart.length) {
+                            cart.splice(index, 1);
+                            renderCart();
+                            updateCartButtons();
+                        }
+                    });
+                });
+            }
+
+            function escapeHTML(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            function addToCart(productId, productName, productPrice) {
+                const exists = cart.some(item => item.id === productId);
+                if (exists) {
+                    showToast('Товар уже в корзине');
+                    return;
+                }
+                cart.push({
+                    id: productId,
+                    name: productName,
+                    price: productPrice
+                });
+                renderCart();
+                updateCartButtons();
+                showToast('✅ Добавлено в корзину');
+            }
+
+            function updateCartButtons() {
+                document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+                    const card = btn.closest('.product-card');
+                    if (!card) return;
+                    const productId = card.getAttribute('data-product-id');
+                    const inCart = cart.some(item => item.id === productId);
+                    if (inCart) {
+                        btn.classList.add('in-cart');
+                        btn.textContent = '✓ В КОРЗИНЕ';
+                    } else {
+                        btn.classList.remove('in-cart');
+                        btn.textContent = 'В КОРЗИНУ';
+                    }
+                });
+            }
+
+            async function sendOrderToBot(orderText) {
+                try {
+                    const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chat_id: CHAT_ID,
+                            text: orderText,
+                            parse_mode: 'HTML'
+                        })
+                    });
+                    const data = await response.json();
+                    console.log('Ответ Telegram API:', data);
+                    return data.ok;
+                } catch (error) {
+                    console.error('Ошибка отправки:', error);
+                    return false;
+                }
+            }
+
+            function openModal() {
+                telegramUsername.value = '';
+                targetInfo.value = '';
+                modalOverlay.classList.add('active');
+                setTimeout(() => telegramUsername.focus(), 100);
+            }
+
+            function closeModal() {
+                modalOverlay.classList.remove('active');
+            }
+
+            checkoutBtn.addEventListener('click', function() {
+                if (cart.length === 0) {
+                    showToast('⚠️ Корзина пуста');
+                    return;
+                }
+                openModal();
+            });
+
+            cancelBtn.addEventListener('click', closeModal);
+
+            modalOverlay.addEventListener('click', function(e) {
+                if (e.target === modalOverlay) closeModal();
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
+                    closeModal();
+                }
+            });
+
+            confirmBtn.addEventListener('click', async function() {
+                const username = telegramUsername.value.trim();
+                const target = targetInfo.value.trim();
+                
+                if (!username) {
+                    showToast('⚠️ Введите ваш Telegram username');
+                    telegramUsername.focus();
+                    return;
+                }
+
+                if (!target) {
+                    showToast('⚠️ Укажите информацию о цели');
+                    targetInfo.focus();
+                    return;
+                }
+
+                confirmBtn.textContent = 'ОТПРАВКА...';
+                confirmBtn.disabled = true;
+
+                const total = cart.reduce((sum, item) => sum + item.price, 0);
+                let orderText = '<b>🛒 Новый заказ SWAT SERVICE</b>\n\n';
+                cart.forEach((item, i) => {
+                    orderText += `${i + 1}. ${item.name} — ${item.price.toLocaleString('ru-RU')} ₽\n`;
+                });
+                orderText += `\n<b>Итого: ${total.toLocaleString('ru-RU')} ₽</b>`;
+                orderText += `\n\n👤 <b>Заказчик:</b> @${username.replace('@', '')}`;
+                orderText += `\n🎯 <b>Цель:</b> ${target}`;
+                orderText += `\n📅 ${new Date().toLocaleString('ru-RU')}`;
+
+                const sent = await sendOrderToBot(orderText);
+
+                closeModal();
+                window.open(TELEGRAM_GROUP, '_blank');
+
+                if (sent) {
+                    showToast('✅ Заказ отправлен! Переходим в Telegram');
+                } else {
+                    showToast('⚠️ Переходим в Telegram для оформления');
+                }
+
+                cart = [];
+                renderCart();
+                updateCartButtons();
+                cartPanel.classList.remove('active');
+
+                confirmBtn.textContent = 'ОФОРМИТЬ ЗАКАЗ';
+                confirmBtn.disabled = false;
+            });
+
+            telegramUsername.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    targetInfo.focus();
+                }
+            });
+
+            document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const card = this.closest('.product-card');
+                    if (!card) return;
+                    const productId = card.getAttribute('data-product-id');
+                    const productName = card.getAttribute('data-name') || 'Товар';
+                    const priceStr = card.getAttribute('data-price');
+                    const price = parseInt(priceStr, 10) || 0;
+
+                    if (productId && price > 0) {
+                        addToCart(productId, productName, price);
+                        this.style.transform = 'scale(0.95)';
+                        setTimeout(() => { this.style.transform = ''; }, 120);
+                    }
+                });
+            });
+
+            clearCartBtn.addEventListener('click', function() {
+                if (cart.length === 0) return;
+                cart = [];
+                renderCart();
+                updateCartButtons();
+                showToast('🗑️ Корзина очищена');
+            });
+
+            cartToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                cartPanel.classList.toggle('active');
+            });
+
+            document.addEventListener('click', function(event) {
+                if (!shopContainer.contains(event.target)) {
+                    cartPanel.classList.remove('active');
+                    return;
+                }
+                if (!cartToggle.contains(event.target) && !cartPanel.contains(event.target)) {
+                    cartPanel.classList.remove('active');
+                }
+            });
+
+            renderCart();
+            updateCartButtons();
+            
+            console.log('✅ SWAT SERVICE готов к работе');
+        })();
+    </script>
+</body>
+</html>
